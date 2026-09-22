@@ -3,6 +3,7 @@
 namespace BeyondCode\QueryDetector\Outputs;
 
 use Illuminate\Support\Collection;
+use Illuminate\Http\Response as IlluminateResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 class Alert implements Output
@@ -31,7 +32,12 @@ class Alert implements Output
         }
 
         // Update the new content and reset the content length
+        $original = $response instanceof IlluminateResponse ? $response->original : null;
         $response->setContent($content);
+
+        if ($response instanceof IlluminateResponse) {
+            $response->original = $original;
+        }
 
         $response->headers->remove('Content-Length');
     }
