@@ -37,7 +37,12 @@ class QueryDetector
         }
 
         DB::listen(function ($query) {
-            $backtrace = collect(debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, 50));
+            // Configurable because deeply nested / recursive relations can
+            // exceed the default frame limit before the application frame
+            // that triggered the query is reached. A limit of 0 disables
+            // the limit (see debug_backtrace()).
+            $limit = (int) config('querydetector.backtrace_limit', 50);
+            $backtrace = collect(debug_backtrace(DEBUG_BACKTRACE_PROVIDE_OBJECT, max(0, $limit)));
 
             $this->logQuery($query, $backtrace);
         });
@@ -85,7 +90,7 @@ class QueryDetector
                     $relatedModel = $relationName;
                 } else {
                     $model = get_class($relation['object']);
-                    $relationName = $relation['args'][0];
+                    $relationName = $relation['args'][0] ?? 'unknown';
                     $relatedModel = $relationName;
                 }
 
