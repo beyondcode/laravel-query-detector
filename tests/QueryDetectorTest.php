@@ -343,4 +343,36 @@ class QueryDetectorTest extends TestCase
         $queries = $queryDetector->getDetectedQueries();
         $this->assertCount(0, $queries);
     }
+
+    public function test_backtrace_limit_is_configurable()
+    {
+        // With a limit of a single frame the detector cannot see the
+        // Eloquent builder frame, so nothing is detected.
+        $this->app['config']->set('querydetector.backtrace_limit', 1);
+
+        Route::get('/', function () {
+            foreach (Author::all() as $author) {
+                $author->profile;
+            }
+        });
+
+        $this->get('/');
+
+        $this->assertCount(0, app(QueryDetector::class)->getDetectedQueries());
+    }
+
+    public function test_backtrace_limit_can_be_disabled()
+    {
+        $this->app['config']->set('querydetector.backtrace_limit', 0);
+
+        Route::get('/', function () {
+            foreach (Author::all() as $author) {
+                $author->profile;
+            }
+        });
+
+        $this->get('/');
+
+        $this->assertCount(1, app(QueryDetector::class)->getDetectedQueries());
+    }
 }

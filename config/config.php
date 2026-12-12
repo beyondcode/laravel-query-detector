@@ -14,6 +14,14 @@ return [
     'threshold' => (int) env('QUERY_DETECTOR_THRESHOLD', 1),
 
     /*
+     * How many stack frames to inspect when tracing a query back to the
+     * code that triggered it. Increase this for deeply nested or recursive
+     * relations, or set it to 0 to disable the limit. Higher values cost
+     * more memory per query.
+     */
+    'backtrace_limit' => (int) env('QUERY_DETECTOR_BACKTRACE_LIMIT', 50),
+
+    /*
      * Here you can whitelist model relations.
      *
      * Right now, you need to define the model relation both as the class name and the attribute name on the model.
